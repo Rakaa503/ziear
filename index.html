@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zeaar Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ════════════════════════════════
+   TOKENS
+════════════════════════════════ */
+:root {
+  --g900: #0f2d1a;
+  --g800: #1a4d2e;
+  --g700: #215c38;
+  --g600: #2e7d4f;
+  --g400: #4caf7d;
+  --g100: #e8f5ee;
+  --g50:  #f4faf7;
+  --ink:  #111;
+  --ink2: #444;
+  --ink3: #888;
+  --line: #e5e5e5;
+  --white:#fff;
+  --r16: 16px;
+  --r12: 12px;
+  --r8:  8px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.07);
+  --shadow-md: 0 8px 28px rgba(0,0,0,.12);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,.18);
+  --nav-h: 68px;
+  --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:var(--font); background:var(--white); color:var(--ink); overflow-x:hidden; }
+img  { display:block; max-width:100%; }
+a    { text-decoration:none; color:inherit; }
+button { font-family:var(--font); cursor:pointer; border:none; }
+ul   { list-style:none; }
+
+/* ════════════════════════════════
+   NAV
+════════════════════════════════ */
+.nav {
+  position: fixed; top:0; left:0; right:0; z-index:900;
+  height: var(--nav-h);
+  display: flex; align-items:center; justify-content:space-between;
+  padding: 0 60px;
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow .2s;
+}
+.nav.scrolled { box-shadow: var(--shadow-sm); }
+
+.nav-logo { display:flex; align-items:center; gap:10px; }
+.nav-logo-icon {
+  width:38px; height:38px; border-radius:9px;
+  background:var(--g800);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:900; font-size:19px; color:#fff; letter-spacing:-1px;
+}
+.nav-logo-text { font-size:20px; font-weight:800; color:var(--ink); }
+.nav-logo-text span { color:var(--g600); }
+
+.nav-links { display:flex; align-items:center; gap:32px; }
+.nav-links a {
+  font-size:14px; font-weight:600; color:var(--ink2);
+  transition:color .18s; position:relative; padding-bottom:2px;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:0; left:0; right:0;
+  height:2px; background:var(--g600); transform:scaleX(0);
+  transform-origin:left; transition:transform .2s;
+}
+.nav-links a:hover, .nav-links a.active { color:var(--g800); }
+.nav-links a.active::after, .nav-links a:hover::after { transform:scaleX(1); }
+
+.nav-cta {
+  background:var(--g800); color:#fff;
+  padding:10px 22px; border-radius:var(--r8);
+  font-size:14px; font-weight:700;
+  transition:background .18s, transform .15s;
+}
+.nav-cta:hover { background:var(--g700); transform:scale(1.03); }
+
+/* Hamburger */
+.nav-burger {
+  display:none; flex-direction:column; gap:5px;
+  background:none; padding:6px;
+}
+.nav-burger span {
+  width:24px; height:2px; background:var(--ink);
+  border-radius:2px; transition:all .25s;
+}
+.nav-burger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+.nav-burger.open span:nth-child(2) { opacity:0; }
+.nav-burger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+/* Mobile drawer */
+.nav-drawer {
+  display:none; position:fixed;
+  top:var(--nav-h); left:0; right:0;
+  background:#fff; z-index:899;
+  flex-direction:column; padding:24px 28px 32px;
+  border-bottom:1px solid var(--line);
+  box-shadow:var(--shadow-md);
+  gap:4px;
+}
+.nav-drawer.open { display:flex; }
+.nav-drawer a {
+  font-size:15px; font-weight:600; color:var(--ink2);
+  padding:12px 0; border-bottom:1px solid var(--line);
+  transition:color .18s;
+}
+.nav-drawer a:hover, .nav-drawer a.active { color:var(--g800); }
+.nav-drawer .drawer-cta {
+  margin-top:16px; background:var(--g800); color:#fff;
+  text-align:center; padding:14px; border-radius:var(--r8);
+  font-size:15px; font-weight:700;
+}
+
+/* ════════════════════════════════
+   PAGE SYSTEM
+════════════════════════════════ */
+.page { display:none; padding-top:var(--nav-h); min-height:100vh; }
+.page.active { display:block; }
+
+/* ════════════════════════════════
+   HERO — BERANDA
+════════════════════════════════ */
+.hero {
+  min-height: calc(100vh - var(--nav-h));
+  display:flex; align-items:center;
+  background: linear-gradient(135deg, var(--g900) 0%, var(--g800) 50%, var(--g600) 100%);
+  color:#fff; position:relative; overflow:hidden;
+  padding: 80px 60px;
+}
+
+/* decorative circles */
+.hero::before {
+  content:''; position:absolute;
+  width:600px; height:600px; border-radius:50%;
+  background:rgba(255,255,255,.04);
+  top:-180px; right:-120px; pointer-events:none;
+}
+.hero::after {
+  content:''; position:absolute;
+  width:360px; height:360px; border-radius:50%;
+  background:rgba(76,175,125,.18);
+  bottom:-100px; left:40%; pointer-events:none;
+}
+
+.hero-inner { max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+  padding:6px 16px; border-radius:999px;
+  font-size:13px; font-weight:600; margin-bottom:28px;
+  backdrop-filter:blur(6px);
+}
+.hero-eyebrow-dot { width:7px; height:7px; border-radius:50%; background:var(--g400); }
+
+.hero h1 {
+  font-size: clamp(36px, 6vw, 72px);
+  font-weight:800; line-height:1.1;
+  margin-bottom:24px; letter-spacing:-1.5px;
+}
+.hero h1 em { font-style:normal; color:var(--g400); }
+
+.hero-sub {
+  font-size:17px; color:rgba(255,255,255,.78);
+  max-width:520px; line-height:1.7; margin-bottom:40px;
+}
+
+.hero-actions { display:flex; gap:14px; flex-wrap:wrap; }
+.btn-primary {
+  background:#fff; color:var(--g800);
+  padding:14px 30px; border-radius:var(--r8);
+  font-size:15px; font-weight:700;
+  transition:transform .15s, box-shadow .15s;
+  box-shadow:0 4px 18px rgba(0,0,0,.18);
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,0,0,.22); }
+
+.btn-ghost {
+  background:rgba(255,255,255,.12); color:#fff;
+  border:1.5px solid rgba(255,255,255,.3);
+  padding:14px 28px; border-radius:var(--r8);
+  font-size:15px; font-weight:600;
+  transition:background .18s, border-color .18s;
+}
+.btn-ghost:hover { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.5); }
+
+/* Hero stats */
+.hero-stats {
+  display:flex; gap:48px; margin-top:64px;
+  padding-top:40px; border-top:1px solid rgba(255,255,255,.15);
+  flex-wrap:wrap;
+}
+.stat-num { font-size:36px; font-weight:800; color:var(--g400); }
+.stat-label { font-size:13px; color:rgba(255,255,255,.65); margin-top:2px; font-weight:500; }
+
+/* ── WHY US ── */
+.why {
+  padding:96px 60px;
+  background:var(--g50);
+}
+.why-inner { max-width:1100px; margin:0 auto; }
+.section-label {
+  font-size:12px; font-weight:700; letter-spacing:1.8px;
+  text-transform:uppercase; color:var(--g600); margin-bottom:12px;
+}
+.section-title {
+  font-size:clamp(26px,4vw,40px); font-weight:800;
+  line-height:1.15; letter-spacing:-.5px; margin-bottom:16px;
+}
+.section-sub { font-size:16px; color:var(--ink2); max-width:520px; line-height:1.7; }
+
+.why-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:56px;
+}
+.why-card {
+  background:#fff; border-radius:var(--r16);
+  padding:32px 28px; border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+  transition:transform .2s, box-shadow .2s;
+}
+.why-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
+.why-icon {
+  width:52px; height:52px; border-radius:var(--r12);
+  background:var(--g100); display:flex; align-items:center;
+  justify-content:center; font-size:24px; margin-bottom:20px;
+}
+.why-card h3 { font-size:17px; font-weight:700; margin-bottom:10px; }
+.why-card p  { font-size:14px; color:var(--ink2); line-height:1.65; }
+
+/* ── TESTIMONIALS ── */
+.testi {
+  padding:96px 60px;
+  background:#fff;
+}
+.testi-inner { max-width:1100px; margin:0 auto; }
+.testi-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:56px;
+}
+.testi-card {
+  background:var(--g50); border-radius:var(--r16);
+  padding:28px; border:1px solid var(--line);
+}
+.testi-stars { color:#f59e0b; font-size:15px; margin-bottom:14px; letter-spacing:2px; }
+.testi-text { font-size:14px; color:var(--ink2); line-height:1.7; margin-bottom:20px; font-style:italic; }
+.testi-author { display:flex; align-items:center; gap:12px; }
+.testi-avatar {
+  width:40px; height:40px; border-radius:50%;
+  background:linear-gradient(135deg,var(--g800),var(--g400));
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700; color:#fff;
+}
+.testi-name { font-size:14px; font-weight:700; }
+.testi-role { font-size:12px; color:var(--ink3); }
+
+/* ════════════════════════════════
+   PRODUK PAGE
+════════════════════════════════ */
+.produk-hero {
+  background:linear-gradient(135deg,var(--g900),var(--g700));
+  color:#fff; text-align:center; padding:64px 24px 52px;
+}
+.produk-hero h1 { font-size:clamp(28px,5vw,48px); font-weight:800; margin-bottom:12px; letter-spacing:-.5px; }
+.produk-hero p  { font-size:16px; color:rgba(255,255,255,.75); }
+
+.filter-bar {
+  display:flex; justify-content:center; gap:10px;
+  padding:36px 24px 24px; flex-wrap:wrap;
+}
+.filter-btn {
+  padding:9px 22px; border-radius:999px;
+  border:1.5px solid var(--line);
+  background:#fff; font-size:14px; font-weight:600;
+  color:var(--ink2); transition:all .18s;
+}
+.filter-btn:hover { border-color:var(--g600); color:var(--g600); }
+.filter-btn.active { background:var(--g800); color:#fff; border-color:var(--g800); }
+
+.products-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+  max-width:1200px; margin:0 auto 80px; padding:0 40px;
+}
+
+.prod-card {
+  border-radius:var(--r16); overflow:hidden;
+  border:1px solid var(--line); background:#fff;
+  box-shadow:var(--shadow-sm);
+  transition:transform .22s, box-shadow .22s;
+}
+.prod-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-md); }
+.prod-card.hidden { display:none; }
+
+.prod-thumb {
+  position:relative; height:220px; overflow:hidden;
+  background:linear-gradient(135deg,var(--g800),var(--g400));
+}
+.prod-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .3s; }
+.prod-card:hover .prod-thumb img { transform:scale(1.06); }
+.prod-thumb::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.38) 0%, transparent 60%);
+}
+.prod-badge {
+  position:absolute; top:12px; left:12px; z-index:2;
+  background:rgba(255,255,255,.18); backdrop-filter:blur(8px);
+  color:#fff; font-size:11px; font-weight:700;
+  padding:4px 12px; border-radius:999px;
+  border:1px solid rgba(255,255,255,.3); letter-spacing:.5px;
+}
+
+.prod-body { padding:20px 22px 18px; }
+.prod-cat {
+  font-size:10px; font-weight:700; letter-spacing:1.4px;
+  text-transform:uppercase; color:var(--g600); margin-bottom:7px;
+}
+.prod-title { font-size:17px; font-weight:700; margin-bottom:8px; }
+.prod-desc  { font-size:13px; color:var(--ink2); line-height:1.65; margin-bottom:16px; }
+.prod-foot  { display:flex; align-items:center; justify-content:space-between; }
+.prod-price { font-size:16px; font-weight:800; }
+.btn-beli {
+  background:var(--g800); color:#fff;
+  padding:9px 18px; border-radius:var(--r8);
+  font-size:13px; font-weight:700;
+  transition:background .18s, transform .14s;
+}
+.btn-beli:hover { background:var(--g700); transform:scale(1.04); }
+
+.empty-state {
+  display:none; text-align:center;
+  padding:72px 20px; color:var(--ink3);
+}
+.empty-state.show { display:block; }
+.empty-state .ei { font-size:52px; margin-bottom:14px; }
+.empty-state p { font-size:16px; }
+
+/* ════════════════════════════════
+   HARGA PAGE
+════════════════════════════════ */
+.harga-section { padding:80px 40px; max-width:1100px; margin:0 auto; }
+.harga-header { text-align:center; margin-bottom:56px; }
+
+.harga-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+}
+.harga-card {
+  border-radius:var(--r16); border:1.5px solid var(--line);
+  padding:36px 32px; background:#fff;
+  box-shadow:var(--shadow-sm); position:relative;
+  transition:transform .2s, box-shadow .2s;
+}
+.harga-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
+.harga-card.popular {
+  border-color:var(--g600); background:var(--g800); color:#fff;
+}
+.harga-card.popular .harga-label,
+.harga-card.popular .harga-price-sub,
+.harga-card.popular .harga-feat { color:rgba(255,255,255,.75); }
+.harga-card.popular .harga-feat-check { color:var(--g400); }
+
+.popular-tag {
+  position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+  background:var(--g400); color:var(--g900);
+  font-size:11px; font-weight:800; padding:5px 16px;
+  border-radius:999px; letter-spacing:.5px; white-space:nowrap;
+}
+.harga-label { font-size:13px; font-weight:700; color:var(--ink3); margin-bottom:20px; letter-spacing:.5px; text-transform:uppercase; }
+.harga-price { font-size:40px; font-weight:800; margin-bottom:4px; }
+.harga-price span { font-size:18px; font-weight:600; vertical-align:super; }
+.harga-price-sub { font-size:13px; color:var(--ink3); margin-bottom:28px; }
+
+.harga-feats { margin-bottom:32px; }
+.harga-feat {
+  display:flex; align-items:center; gap:10px;
+  font-size:14px; color:var(--ink2); padding:7px 0;
+  border-bottom:1px solid var(--line);
+}
+.harga-card.popular .harga-feat { border-bottom-color:rgba(255,255,255,.12); }
+.harga-feat-check { color:var(--g600); font-size:16px; }
+.harga-feat-x     { color:var(--ink3); font-size:16px; }
+
+.btn-harga {
+  width:100%; padding:13px; border-radius:var(--r8);
+  font-size:15px; font-weight:700;
+  background:var(--g100); color:var(--g800);
+  transition:background .18s, transform .14s;
+}
+.btn-harga:hover { background:var(--g100); transform:scale(1.02); }
+.harga-card.popular .btn-harga {
+  background:#fff; color:var(--g800);
+}
+.harga-card.popular .btn-harga:hover { background:var(--g100); }
+
+/* ════════════════════════════════
+   CARA ORDER PAGE
+════════════════════════════════ */
+.cara-section { padding:80px 40px; max-width:900px; margin:0 auto; }
+.cara-header { text-align:center; margin-bottom:60px; }
+
+.cara-steps { display:flex; flex-direction:column; gap:0; }
+.cara-step {
+  display:grid; grid-template-columns:56px 1fr; gap:24px;
+  padding-bottom:40px; position:relative;
+}
+.cara-step:not(:last-child)::before {
+  content:''; position:absolute;
+  left:27px; top:56px; bottom:0; width:2px;
+  background:var(--line);
+}
+.cara-num {
+  width:56px; height:56px; border-radius:50%;
+  background:var(--g800); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; font-weight:800; flex-shrink:0; z-index:1;
+}
+.cara-content { padding-top:12px; }
+.cara-content h3 { font-size:18px; font-weight:700; margin-bottom:8px; }
+.cara-content p  { font-size:14px; color:var(--ink2); line-height:1.7; }
+
+.cara-cta-box {
+  margin-top:56px; background:linear-gradient(135deg,var(--g800),var(--g600));
+  border-radius:var(--r16); padding:48px 40px; text-align:center; color:#fff;
+}
+.cara-cta-box h2 { font-size:26px; font-weight:800; margin-bottom:10px; }
+.cara-cta-box p  { font-size:15px; color:rgba(255,255,255,.78); margin-bottom:28px; }
+.cara-cta-box .btn-primary { display:inline-block; }
+
+/* ════════════════════════════════
+   TENTANG PAGE
+════════════════════════════════ */
+.tentang-hero {
+  background:linear-gradient(135deg,var(--g900),var(--g700));
+  color:#fff; padding:80px 60px;
+}
+.tentang-hero-inner { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; }
+.tentang-hero h1 { font-size:clamp(28px,4vw,48px); font-weight:800; margin-bottom:20px; letter-spacing:-.5px; }
+.tentang-hero p  { font-size:16px; color:rgba(255,255,255,.78); line-height:1.75; }
+
+.tentang-visual {
+  background:rgba(255,255,255,.08); border-radius:var(--r16);
+  padding:40px; border:1px solid rgba(255,255,255,.15);
+  display:grid; grid-template-columns:1fr 1fr; gap:20px;
+}
+.tentang-stat { text-align:center; }
+.tentang-stat .n { font-size:40px; font-weight:800; color:var(--g400); }
+.tentang-stat .l { font-size:13px; color:rgba(255,255,255,.65); margin-top:4px; }
+
+.tentang-body { padding:80px 60px; max-width:1100px; margin:0 auto; }
+.tentang-team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:48px; }
+.team-card {
+  border-radius:var(--r16); overflow:hidden;
+  border:1px solid var(--line); background:#fff;
+  box-shadow:var(--shadow-sm); text-align:center; padding:36px 24px;
+  transition:transform .2s, box-shadow .2s;
+}
+.team-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
+.team-avatar {
+  width:80px; height:80px; border-radius:50%;
+  background:linear-gradient(135deg,var(--g800),var(--g400));
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; font-weight:800; color:#fff;
+  margin:0 auto 18px;
+}
+.team-name { font-size:16px; font-weight:700; margin-bottom:6px; }
+.team-role { font-size:13px; color:var(--ink3); margin-bottom:12px; }
+.team-desc { font-size:13px; color:var(--ink2); line-height:1.6; }
+
+/* ════════════════════════════════
+   KONTAK PAGE
+════════════════════════════════ */
+.kontak-section { padding:80px 40px; max-width:1100px; margin:0 auto; }
+.kontak-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; margin-top:56px; align-items:start; }
+
+.kontak-info h2 { font-size:26px; font-weight:800; margin-bottom:16px; }
+.kontak-info p  { font-size:14px; color:var(--ink2); line-height:1.75; margin-bottom:32px; }
+
+.kontak-item {
+  display:flex; align-items:flex-start; gap:16px;
+  margin-bottom:24px;
+}
+.kontak-icon {
+  width:46px; height:46px; flex-shrink:0;
+  border-radius:var(--r12); background:var(--g100);
+  display:flex; align-items:center; justify-content:center; font-size:20px;
+}
+.kontak-item h4 { font-size:13px; font-weight:700; color:var(--ink3); margin-bottom:4px; text-transform:uppercase; letter-spacing:.8px; }
+.kontak-item p  { font-size:14px; color:var(--ink); font-weight:500; }
+
+/* Form */
+.kontak-form {
+  background:var(--g50); border-radius:var(--r16);
+  padding:36px 32px; border:1px solid var(--line);
+}
+.kontak-form h3 { font-size:20px; font-weight:700; margin-bottom:24px; }
+.form-group { margin-bottom:18px; }
+.form-group label {
+  display:block; font-size:13px; font-weight:600;
+  color:var(--ink2); margin-bottom:7px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width:100%; font-family:var(--font);
+  border:1.5px solid var(--line); border-radius:var(--r8);
+  padding:11px 14px; font-size:14px; color:var(--ink);
+  background:#fff; transition:border-color .18s, box-shadow .18s;
+  outline:none;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color:var(--g600); box-shadow:0 0 0 3px rgba(46,125,79,.12);
+}
+.form-group textarea { resize:vertical; min-height:120px; }
+.btn-submit {
+  width:100%; padding:14px; border-radius:var(--r8);
+  background:var(--g800); color:#fff;
+  font-size:15px; font-weight:700;
+  transition:background .18s, transform .14s;
+}
+.btn-submit:hover { background:var(--g700); transform:scale(1.01); }
+
+/* ════════════════════════════════
+   FOOTER
+════════════════════════════════ */
+footer {
+  background:var(--g900); color:rgba(255,255,255,.65);
+  padding:60px 60px 32px;
+}
+.footer-inner { max-width:1100px; margin:0 auto; }
+.footer-grid {
+  display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; margin-bottom:48px;
+}
+.footer-brand p { font-size:13px; line-height:1.75; margin-top:14px; max-width:280px; }
+.footer-col h4 { font-size:13px; font-weight:700; color:#fff; margin-bottom:18px; text-transform:uppercase; letter-spacing:.8px; }
+.footer-col a {
+  display:block; font-size:13px; color:rgba(255,255,255,.55);
+  margin-bottom:10px; transition:color .18s; cursor:pointer;
+}
+.footer-col a:hover { color:#fff; }
+.footer-bottom {
+  border-top:1px solid rgba(255,255,255,.1);
+  padding-top:24px; display:flex; justify-content:space-between;
+  align-items:center; flex-wrap:wrap; gap:12px;
+}
+.footer-bottom span { font-size:13px; }
+
+/* ════════════════════════════════
+   TOAST / MODAL
+════════════════════════════════ */
+.toast {
+  position:fixed; bottom:28px; right:28px; z-index:9999;
+  background:var(--g800); color:#fff;
+  padding:14px 24px; border-radius:var(--r12);
+  font-size:14px; font-weight:600;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(80px); opacity:0;
+  transition:transform .3s, opacity .3s;
+  max-width:340px;
+}
+.toast.show { transform:translateY(0); opacity:1; }
+
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.5); z-index:9000;
+  align-items:center; justify-content:center; padding:24px;
+}
+.modal-overlay.show { display:flex; }
+.modal-box {
+  background:#fff; border-radius:var(--r16);
+  padding:40px 36px; max-width:440px; width:100%;
+  box-shadow:var(--shadow-lg); text-align:center;
+  animation:popIn .22s ease;
+}
+@keyframes popIn { from{transform:scale(.88);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-emoji { font-size:52px; margin-bottom:16px; }
+.modal-title { font-size:20px; font-weight:800; margin-bottom:10px; }
+.modal-body  { font-size:14px; color:var(--ink2); line-height:1.7; margin-bottom:28px; }
+.modal-close {
+  background:var(--g800); color:#fff;
+  padding:12px 36px; border-radius:var(--r8);
+  font-size:15px; font-weight:700;
+  transition:background .18s;
+}
+.modal-close:hover { background:var(--g700); }
+
+/* ════════════════════════════════
+   RESPONSIVE
+════════════════════════════════ */
+@media (max-width:1024px) {
+  .nav { padding:0 32px; }
+  .hero { padding:64px 32px; }
+  .why  { padding:72px 32px; }
+  .testi { padding:72px 32px; }
+  .why-grid, .testi-grid, .harga-grid { grid-template-columns:repeat(2,1fr); }
+  .tentang-hero { padding:64px 32px; }
+  .tentang-body { padding:64px 32px; }
+  .footer { padding:48px 32px 28px; }
+  .footer-grid { grid-template-columns:1fr 1fr; gap:36px; }
+  .products-grid { grid-template-columns:repeat(2,1fr); padding:0 24px; }
+}
+
+@media (max-width:720px) {
+  .nav { padding:0 20px; }
+  .nav-links { display:none; }
+  .nav-burger { display:flex; }
+
+  .hero { padding:52px 24px 64px; }
+  .hero-stats { gap:28px; }
+
+  .why { padding:56px 24px; }
+  .testi { padding:56px 24px; }
+  .why-grid  { grid-template-columns:1fr; }
+  .testi-grid { grid-template-columns:1fr; }
+  .harga-grid { grid-template-columns:1fr; }
+
+  .tentang-hero { padding:52px 24px; }
+  .tentang-hero-inner { grid-template-columns:1fr; gap:36px; }
+  .tentang-body { padding:52px 24px; }
+  .tentang-team-grid { grid-template-columns:1fr; }
+
+  .kontak-section { padding:56px 24px; }
+  .kontak-grid { grid-template-columns:1fr; gap:36px; }
+
+  .harga-section { padding:56px 24px; }
+  .cara-section  { padding:56px 24px; }
+
+  .products-grid { grid-template-columns:1fr; padding:0 20px; }
+
+  footer { padding:40px 24px 24px; }
+  .footer-grid { grid-template-columns:1fr; gap:28px; }
+
+  .toast { right:16px; left:16px; bottom:16px; }
+}
+
+@media (max-width:480px) {
+  .hero h1 { font-size:32px; }
+  .hero-stats { flex-direction:column; gap:20px; }
+  .section-title { font-size:26px; }
+  .cara-cta-box { padding:36px 24px; }
+  .kontak-form { padding:28px 20px; }
+  .harga-card { padding:28px 22px; }
+  .filter-bar { padding:24px 16px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════ TOAST ════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ════ MODAL ════ -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-emoji" id="m-emoji">🎉</div>
+    <div class="modal-title"  id="m-title"></div>
+    <div class="modal-body"   id="m-body"></div>
+    <button class="modal-close" onclick="closeModal()">Tutup</button>
+  </div>
+</div>
+
+<!-- ════ NAV ════ -->
+<nav class="nav" id="navbar">
+  <div class="nav-logo" onclick="goTo('beranda')" style="cursor:pointer">
+    <div class="nav-logo-icon">Z</div>
+    <span class="nav-logo-text">Zeaar <span>Studio</span></span>
+  </div>
+  <ul class="nav-links" id="navlinks">
+    <li><a onclick="goTo('beranda')"   id="nl-beranda"  class="active">Beranda</a></li>
+    <li><a onclick="goTo('tentang')"   id="nl-tentang">Tentang</a></li>
+    <li><a onclick="goTo('produk')"    id="nl-produk">Produk</a></li>
+    <li><a onclick="goTo('harga')"     id="nl-harga">Harga</a></li>
+    <li><a onclick="goTo('cara-order')"id="nl-cara-order">Cara Order</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('kontak')">Kontak</button>
+  <button class="nav-burger" id="burger" onclick="toggleDrawer()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile drawer -->
+<div class="nav-drawer" id="drawer">
+  <a onclick="goTo('beranda');closeDrawer()">Beranda</a>
+  <a onclick="goTo('tentang');closeDrawer()">Tentang</a>
+  <a onclick="goTo('produk');closeDrawer()">Produk</a>
+  <a onclick="goTo('harga');closeDrawer()">Harga</a>
+  <a onclick="goTo('cara-order');closeDrawer()">Cara Order</a>
+  <a class="drawer-cta" onclick="goTo('kontak');closeDrawer()">Kontak Kami</a>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: BERANDA
+════════════════════════════════ -->
+<div class="page active" id="page-beranda">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        Studio Edit Foto Profesional #1 di Indonesia
+      </div>
+      <h1>Foto Biasa Jadi<br><em>Luar Biasa.</em></h1>
+      <p class="hero-sub">Preset premium, jasa edit foto profesional, dan paket bundel eksklusif untuk konten kreator, fotografer, dan brand.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="goTo('produk')">Lihat Produk →</button>
+        <button class="btn-ghost"   onclick="goTo('cara-order')">Cara Order</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-num">2.400+</div><div class="stat-label">Pelanggan Puas</div></div>
+        <div><div class="stat-num">150+</div><div class="stat-label">Preset & Produk</div></div>
+        <div><div class="stat-num">4.9★</div><div class="stat-label">Rating Rata-rata</div></div>
+        <div><div class="stat-num">3 Thn</div><div class="stat-label">Berpengalaman</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="why">
+    <div class="why-inner">
+      <div class="section-label">Kenapa Zeaar Studio?</div>
+      <h2 class="section-title">Dibuat oleh fotografer,<br>untuk fotografer.</h2>
+      <p class="section-sub">Setiap preset dan layanan kami lahir dari pengalaman nyata di lapangan, bukan sekadar filter instan.</p>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon">🎨</div>
+          <h3>Hasil Profesional</h3>
+          <p>Setiap produk dikembangkan oleh tim fotografer berpengalaman dengan standar kualitas tinggi.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">⚡</div>
+          <h3>Proses Cepat</h3>
+          <p>Pengiriman preset instan setelah pembayaran. Jasa edit foto selesai maksimal 24 jam.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🔄</div>
+          <h3>Revisi Gratis</h3>
+          <p>Tidak puas dengan hasilnya? Kami berikan 2x revisi gratis untuk semua layanan edit foto.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">📱</div>
+          <h3>Kompatibel Semua App</h3>
+          <p>Preset kami kompatibel dengan Lightroom Mobile, Lightroom Desktop, dan Camera Raw.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">💬</div>
+          <h3>Support Responsif</h3>
+          <p>Tim kami siap membantu via WhatsApp setiap hari. Pertanyaan dijawab dalam 1 jam.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🏷️</div>
+          <h3>Harga Terjangkau</h3>
+          <p>Kualitas studio profesional dengan harga yang bersahabat. Tersedia paket bundel hemat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="testi">
+    <div class="testi-inner">
+      <div class="section-label">Testimoni</div>
+      <h2 class="section-title">Kata mereka yang sudah pakai.</h2>
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"Preset Nature Lush benar-benar mengubah feed Instagram aku. Tone hijaunya natural banget, nggak over-edited sama sekali!"</p>
+          <div class="testi-author">
+            <div class="testi-avatar">A</div>
+            <div><div class="testi-name">Aulia R.</div><div class="testi-role">Travel Photographer</div></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"Udah langganan 6 bulan dan nggak nyesel sama sekali. Edit portrait-nya bersih, natural, dan prosesnya nggak sampe 12 jam!"</p>
+          <div class="testi-author">
+            <div class="testi-avatar">B</div>
+            <div><div class="testi-name">Bintang M.</div><div class="testi-role">Content Creator</div></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"Paket Wedding Edit-nya luar biasa. Semua foto pernikahan kami jadi konsisten dan elegan. Klien ikut puas!"</p>
+          <div class="testi-author">
+            <div class="testi-avatar">C</div>
+            <div><div class="testi-name">Citra W.</div><div class="testi-role">Wedding Photographer</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: TENTANG
+════════════════════════════════ -->
+<div class="page" id="page-tentang">
+  <div class="tentang-hero">
+    <div class="tentang-hero-inner">
+      <div>
+        <div class="section-label" style="color:var(--g400)">Tentang Kami</div>
+        <h1>Studio kreatif yang percaya satu foto bisa mengubah segalanya.</h1>
+        <p style="margin-top:16px">Zeaar Studio didirikan tahun 2022 oleh sekumpulan fotografer muda yang frustrasi dengan preset murahan dan jasa edit yang lambat. Kami hadir untuk memberikan standar baru.</p>
+      </div>
+      <div class="tentang-visual">
+        <div class="tentang-stat"><div class="n">2.4K+</div><div class="l">Pelanggan</div></div>
+        <div class="tentang-stat"><div class="n">150+</div><div class="l">Produk</div></div>
+        <div class="tentang-stat"><div class="n">4.9★</div><div class="l">Rating</div></div>
+        <div class="tentang-stat"><div class="n">3 Thn</div><div class="l">Pengalaman</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tentang-body">
+    <div class="section-label">Tim Kami</div>
+    <h2 class="section-title">Orang-orang di balik karya.</h2>
+    <div class="tentang-team-grid">
+      <div class="team-card">
+        <div class="team-avatar">Z</div>
+        <div class="team-name">Zaki Fadhillah</div>
+        <div class="team-role">Founder & Lead Editor</div>
+        <div class="team-desc">5 tahun pengalaman di editorial & komersial photography. Spesialis portrait dan fashion.</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">R</div>
+        <div class="team-name">Rania Kusuma</div>
+        <div class="team-role">Preset Designer</div>
+        <div class="team-desc">Mantan retoucher majalah nasional. Ahli dalam warna, tone, dan konsistensi visual brand.</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">D</div>
+        <div class="team-name">Dimas Saputra</div>
+        <div class="team-role">Creative Director</div>
+        <div class="team-desc">Background di sinematografi dan color grading. Otak di balik Efek Cinematic Pack.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: PRODUK
+════════════════════════════════ -->
+<div class="page" id="page-produk">
+  <div class="produk-hero">
+    <h1>Koleksi Produk</h1>
+    <p>Preset premium & jasa edit foto profesional untuk konten yang memukau</p>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="semua">Semua</button>
+    <button class="filter-btn" data-filter="preset">Preset &amp; Efek</button>
+    <button class="filter-btn" data-filter="edit">Edit Foto</button>
+    <button class="filter-btn" data-filter="bundel">Paket Bundel</button>
+  </div>
+
+  <div class="empty-state" id="empty-state">
+    <div class="ei">📭</div>
+    <p>Tidak ada produk di kategori ini.</p>
+  </div>
+
+  <div class="products-grid">
+
+    <div class="prod-card" data-category="preset">
+      <div class="prod-thumb">
+        <img src="img.jpg" alt="Poster Kreatif"/>
+        <span class="prod-badge">Terlaris</span>
+      </div>
+      <div class="prod-body">
+        <div class="prod-cat">Preset Lightroom</div>
+        <div class="prod-title">Preset Nature Lush</div>
+        <p class="prod-desc">Tone hijau alami yang elegan dan segar, cocok untuk foto outdoor, lifestyle, dan konten alam tropis.</p>
+        <div class="prod-foot">
+          <span class="prod-price">Rp 49.000</span>
+          <button class="btn-beli" onclick="beliProduk('Preset Nature Lush','Rp 49.000')">Beli Sekarang</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-category="edit">
+      <div class="prod-thumb">
+        <img src="img2.jpg" alt="Edit Portrait Premium"/>
+        <span class="prod-badge">Populer</span>
+      </div>
+      <div class="prod-body">
+        <div class="prod-cat">Edit Foto</div>
+        <div class="prod-title">Edit Portrait Premium</div>
+        <p class="prod-desc">Retouching wajah profesional + color grading elegan. Cocok untuk foto profil, headshot, atau konten personal.</p>
+        <div class="prod-foot">
+          <span class="prod-price">Rp 75.000</span>
+          <button class="btn-beli" onclick="beliProduk('Edit Portrait Premium','Rp 75.000')">Beli Sekarang</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-category="preset">
+      <div class="prod-thumb">
+        <img src="img3.jpg" alt="Efek Cinematic Pack"/>
+        <span class="prod-badge">Baru</span>
+      </div>
+      <div class="prod-body">
+        <div class="prod-cat">Preset Lightroom</div>
+        <div class="prod-title">Efek Cinematic Pack</div>
+        <p class="prod-desc">10 preset sinematik dengan feel seperti scene film. Drama dan depth yang kuat pada setiap foto.</p>
+        <div class="prod-foot">
+          <span class="prod-price">Rp 89.000</span>
+          <button class="btn-beli" onclick="beliProduk('Efek Cinematic Pack','Rp 89.000')">Beli Sekarang</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-category="bundel">
+      <div class="prod-thumb">
+        <img src="img4.jpg" alt="Profesional & Shoot"/>
+        <span class="prod-badge">Best Value</span>
+      </div>
+      <div class="prod-body">
+        <div class="prod-cat">Paket Bundel</div>
+        <div class="prod-title">Paket Profesional Shoot</div>
+        <p class="prod-desc">Edit foto Profesional Shoot lengkap: retouching, color grading hangat, dan preset khusus momen Menenenangkan.</p>
+        <div class="prod-foot">
+          <span class="prod-price">Rp 150.000</span>
+          <button class="btn-beli" onclick="beliProduk('Paket Wedding Edit','Rp 150.000')">Beli Sekarang</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-category="preset">
+      <div class="prod-thumb">
+        <img src="img5.jpg" alt="Urban Street Preset"/>
+        <span class="prod-badge">Eksklusif</span>
+      </div>
+      <div class="prod-body">
+        <div class="prod-cat">Preset Lightroom</div>
+        <div class="prod-title">Urban Street Preset</div>
+        <p class="prod-desc">Estetika urban moody untuk foto jalanan dan lifestyle kota. Kontras kuat, shadow dalam, dan nuansa bold.</p>
+        <div class="prod-foot">
+          <span class="prod-price">Rp 59.000</span>
+          <button class="btn-beli" onclick="beliProduk('Urban Street Preset','Rp 59.000')">Beli Sekarang</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: HARGA
+════════════════════════════════ -->
+<div class="page" id="page-harga">
+  <div class="harga-section">
+    <div class="harga-header">
+      <div class="section-label">Paket Harga</div>
+      <h2 class="section-title">Pilih paket yang sesuai kebutuhanmu.</h2>
+      <p class="section-sub" style="margin:0 auto;text-align:center">Semua paket termasuk panduan instalasi dan dukungan teknis via WhatsApp.</p>
+    </div>
+    <div class="harga-grid">
+
+      <div class="harga-card">
+        <div class="harga-label">Starter</div>
+        <div class="harga-price"><span>Rp</span>49.000</div>
+        <div class="harga-price-sub">per produk / sekali bayar</div>
+        <div class="harga-feats">
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>1 Preset Pack</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>Panduan instalasi PDF</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>Support via WA</div>
+          <div class="harga-feat"><span class="harga-feat-x">✗</span>Revisi edit foto</div>
+          <div class="harga-feat"><span class="harga-feat-x">✗</span>Konsultasi desain</div>
+        </div>
+        <button class="btn-harga" onclick="beliPaket('Starter','Rp 49.000')">Mulai Sekarang</button>
+      </div>
+
+      <div class="harga-card popular">
+        <div class="popular-tag">⭐ Paling Diminati</div>
+        <div class="harga-label">Professional</div>
+        <div class="harga-price"><span>Rp</span>150.000</div>
+        <div class="harga-price-sub">paket bundel / sekali bayar</div>
+        <div class="harga-feats">
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>5 Preset Pack Pilihan</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>2 sesi edit foto</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>2x revisi gratis</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>Panduan instalasi PDF</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>Priority WA Support</div>
+        </div>
+        <button class="btn-harga" onclick="beliPaket('Professional','Rp 150.000')">Pilih Paket Ini</button>
+      </div>
+
+      <div class="harga-card">
+        <div class="harga-label">Studio</div>
+        <div class="harga-price"><span>Rp</span>350.000</div>
+        <div class="harga-price-sub">per bulan / berlangganan</div>
+        <div class="harga-feats">
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>Akses semua preset</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>Edit foto tak terbatas</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>Revisi unlimited</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>Konsultasi desain</div>
+          <div class="harga-feat"><span class="harga-feat-check">✓</span>Dedicated editor</div>
+        </div>
+        <button class="btn-harga" onclick="beliPaket('Studio','Rp 350.000/bulan')">Langganan Sekarang</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: CARA ORDER
+════════════════════════════════ -->
+<div class="page" id="page-cara-order">
+  <div class="cara-section">
+    <div class="cara-header">
+      <div class="section-label">Cara Order</div>
+      <h2 class="section-title">Pesan dalam 5 menit, hasil dalam 24 jam.</h2>
+      <p class="section-sub" style="margin:0 auto;text-align:center">Proses pemesanan kami dibuat sesederhana mungkin agar kamu bisa fokus berkreasi.</p>
+    </div>
+
+    <div class="cara-steps">
+      <div class="cara-step">
+        <div class="cara-num">1</div>
+        <div class="cara-content">
+          <h3>Pilih Produk atau Layanan</h3>
+          <p>Browse koleksi preset dan layanan edit foto kami di halaman Produk. Klik produk yang kamu inginkan untuk melihat detail lengkap.</p>
+        </div>
+      </div>
+      <div class="cara-step">
+        <div class="cara-num">2</div>
+        <div class="cara-content">
+          <h3>Hubungi Kami via WhatsApp</h3>
+          <p>Klik tombol "Beli Sekarang" atau langsung chat ke WhatsApp kami. Sebutkan produk yang dipilih dan kami akan berikan info pembayaran.</p>
+        </div>
+      </div>
+      <div class="cara-step">
+        <div class="cara-num">3</div>
+        <div class="cara-content">
+          <h3>Lakukan Pembayaran</h3>
+          <p>Transfer ke rekening yang kami berikan. Kami menerima transfer bank (BCA, Mandiri, BRI), GoPay, OVO, dan DANA.</p>
+        </div>
+      </div>
+      <div class="cara-step">
+        <div class="cara-num">4</div>
+        <div class="cara-content">
+          <h3>Kirim Bukti Pembayaran</h3>
+          <p>Screenshot bukti transfer dan kirimkan ke WhatsApp kami beserta nama dan produk yang dipesan.</p>
+        </div>
+      </div>
+      <div class="cara-step">
+        <div class="cara-num">5</div>
+        <div class="cara-content">
+          <h3>Terima Produk / Hasil Edit</h3>
+          <p>Untuk preset: link download dikirim dalam 5 menit. Untuk jasa edit foto: hasil dikirim maksimal 24 jam via Google Drive atau WA.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cara-cta-box">
+      <h2>Siap untuk memulai?</h2>
+      <p>Tim kami online setiap hari 08.00–22.00 WIB untuk membantu proses pemesanan.</p>
+      <button class="btn-primary" onclick="goTo('kontak')">Hubungi Kami Sekarang →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: KONTAK
+════════════════════════════════ -->
+<div class="page" id="page-kontak">
+  <div class="kontak-section">
+    <div class="section-label">Kontak</div>
+    <h2 class="section-title">Kami siap membantu.</h2>
+
+    <div class="kontak-grid">
+      <div class="kontak-info">
+        <h2>Ada pertanyaan?<br>Jangan ragu hubungi kami.</h2>
+        <p>Tim Zeaar Studio selalu siap menjawab pertanyaan, menerima pesanan, dan memberikan konsultasi gratis seputar edit foto dan preset.</p>
+
+        <div class="kontak-item">
+          <div class="kontak-icon">📱</div>
+          <div><h4>WhatsApp</h4><p>085793477780</p></div>
+        </div>
+        <div class="kontak-item">
+          <div class="kontak-icon">📧</div>
+          <div><h4>Email</h4><p>hello@zeaar.studio</p></div>
+        </div>
+        <div class="kontak-item">
+          <div class="kontak-icon">📸</div>
+          <div><h4>Instagram</h4><p>@zeear.studio</p></div>
+        </div>
+        <div class="kontak-item">
+          <div class="kontak-icon">🕐</div>
+          <div><h4>Jam Operasional</h4><p>Setiap hari, 08.00–22.00 WIB</p></div>
+        </div>
+      </div>
+
+      <div class="kontak-form">
+        <h3>Kirim Pesan</h3>
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" id="f-nama" placeholder="Nama kamu"/>
+        </div>
+        <div class="form-group">
+          <label>Email / WhatsApp</label>
+          <input type="text" id="f-kontak" placeholder="email atau no. WA"/>
+        </div>
+        <div class="form-group">
+          <label>Produk / Layanan yang Diminati</label>
+          <select id="f-produk">
+            <option value="">-- Pilih produk --</option>
+            <option>Preset Nature Lush (Rp 49.000)</option>
+            <option>Edit Portrait Premium (Rp 75.000)</option>
+            <option>Efek Cinematic Pack (Rp 89.000)</option>
+            <option>Paket Wedding Edit (Rp 150.000)</option>
+            <option>Urban Street Preset (Rp 59.000)</option>
+            <option>Paket Professional (Rp 150.000)</option>
+            <option>Paket Studio (Rp 350.000/bln)</option>
+            <option>Konsultasi / Tanya-tanya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pesan</label>
+          <textarea id="f-pesan" placeholder="Ceritakan kebutuhanmu..."></textarea>
+        </div>
+        <button class="btn-submit" onclick="kirimPesan()">Kirim Pesan →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ FOOTER ════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="cursor:pointer" onclick="goTo('beranda')">
+          <div class="nav-logo-icon">Z</div>
+          <span class="nav-logo-text" style="color:#fff">Zeaar <span>Studio</span></span>
+        </div>
+        <p>Studio edit foto dan preset premium untuk fotografer, content creator, dan brand di seluruh Indonesia.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Halaman</h4>
+        <a onclick="goTo('beranda')">Beranda</a>
+        <a onclick="goTo('tentang')">Tentang</a>
+        <a onclick="goTo('produk')">Produk</a>
+        <a onclick="goTo('harga')">Harga</a>
+        <a onclick="goTo('cara-order')">Cara Order</a>
+      </div>
+      <div class="footer-col">
+        <h4>Produk</h4>
+        <a onclick="goTo('produk')">Preset & Efek</a>
+        <a onclick="goTo('produk')">Edit Foto</a>
+        <a onclick="goTo('produk')">Paket Bundel</a>
+      </div>
+      <div class="footer-col">
+        <h4>Kontak</h4>
+        <a>0812-3456-7890</a>
+        <a>hello@zeaar.studio</a>
+        <a>@zeaar.studio</a>
+        <a onclick="goTo('kontak')">Kirim Pesan</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 Zeaar Studio. All rights reserved.</span>
+      <span>Made with ❤️ in Indonesia</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── NAVIGATION ── */
+const pages   = ['beranda','tentang','produk','harga','cara-order','kontak'];
+const navKeys = ['beranda','tentang','produk','harga','cara-order'];
+
+function goTo(id) {
+  pages.forEach(p => {
+    document.getElementById('page-'+p)?.classList.remove('active');
+  });
+  document.getElementById('page-'+id)?.classList.add('active');
+
+  // update nav active
+  navKeys.forEach(k => {
+    const el = document.getElementById('nl-'+k);
+    if (el) el.classList.toggle('active', k === id);
+  });
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ── HAMBURGER ── */
+function toggleDrawer() {
+  const b = document.getElementById('burger');
+  const d = document.getElementById('drawer');
+  b.classList.toggle('open');
+  d.classList.toggle('open');
+}
+function closeDrawer() {
+  document.getElementById('burger').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+/* ── SCROLL NAV shadow ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+});
+
+/* ── FILTER ── */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    const f = this.dataset.filter;
+    let count = 0;
+    document.querySelectorAll('.prod-card').forEach(c => {
+      const show = f === 'semua' || c.dataset.category === f;
+      c.classList.toggle('hidden', !show);
+      if (show) count++;
+    });
+    document.getElementById('empty-state').classList.toggle('show', count === 0);
+  });
+});
+
+/* ── TOAST ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ── MODAL ── */
+function showModal(emoji, title, body) {
+  document.getElementById('m-emoji').textContent = emoji;
+  document.getElementById('m-title').textContent = title;
+  document.getElementById('m-body').textContent  = body;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+/* ── BELI PRODUK ── */
+function beliProduk(name, price) {
+  showModal('🛒','Siap Dipesan!',
+    name + ' — ' + price + '\n\nHubungi kami via WhatsApp di 0812-3456-7890 atau klik menu Kontak untuk menyelesaikan pembelian.');
+}
+function beliPaket(name, price) {
+  showModal('🎯','Paket ' + name + ' Dipilih!',
+    'Harga: ' + price + '\n\nTim kami akan segera membantu proses pembelian. Hubungi via WhatsApp atau isi form di halaman Kontak.');
+}
+
+/* ── FORM KONTAK ── */
+function kirimPesan() {
+  const nama    = document.getElementById('f-nama').value.trim();
+  const kontak  = document.getElementById('f-kontak').value.trim();
+  const produk  = document.getElementById('f-produk').value;
+  const pesan   = document.getElementById('f-pesan').value.trim();
+
+  if (!nama || !kontak) {
+    showToast('⚠️ Nama dan kontak wajib diisi.');
+    return;
+  }
+
+  showModal('✅','Pesan Terkirim!',
+    'Halo ' + nama + '! Pesan kamu sudah kami terima. Tim Zeaar Studio akan menghubungi kamu dalam 1 jam melalui ' + kontak + '. Terima kasih!');
+
+  document.getElementById('f-nama').value   = '';
+  document.getElementById('f-kontak').value = '';
+  document.getElementById('f-produk').value = '';
+  document.getElementById('f-pesan').value  = '';
+}
+</script>
+</body>
+</html>
